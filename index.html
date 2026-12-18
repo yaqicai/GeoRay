@@ -1,0 +1,461 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GeoRay — Geometric Pretraining for X-ray Detection</title>
+  <meta name="description" content="GeoRay studies how geometric pretraining transfers to X-ray prohibited item detection. 2D structural priors localize best; GeoRay adapts and strengthens them.">
+  <meta property="og:title" content="GeoRay — Geometric Pretraining for X-ray Detection">
+  <meta property="og:description" content="X-ray scans strip away texture and color but keep geometry. Boundary-aware pretraining transfers best, and GeoRay builds on it.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://yaqicai.github.io/GeoRay/">
+  <meta property="og:image" content="https://yaqicai.github.io/GeoRay/assets/brand/preview.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="An X-ray scan of a bag and the object edges GeoRay predicts on it">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://yaqicai.github.io/GeoRay/assets/brand/preview.png">
+  <link rel="icon" href="assets/brand/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="explorer.css">
+  <link rel="stylesheet" href="charts.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="nav" id="top">
+  <div class="nav__inner">
+    <a class="brand" href="#top" aria-label="GeoRay home">Geo<span>Ray</span></a>
+    <a class="team-brand" href="https://mhug.disi.unitn.it/" target="_blank" rel="noopener" title="Multimedia and Human Understanding Group · University of Trento">
+      <img src="assets/brand/mhug.svg" width="32" height="27" alt=""><span>MHUG<small>University of Trento</small></span>
+    </a>
+    <a class="team-brand team-brand--fbk" href="https://www.fbk.eu/" target="_blank" rel="noopener" title="Fondazione Bruno Kessler">
+      <img src="assets/brand/fbk.png" width="42" height="22" alt=""><span>FBK<small>Fondazione Bruno Kessler</small></span>
+    </a>
+    <nav class="nav__links" aria-label="Sections">
+      <a href="#findings">Findings</a>
+      <a href="#method">Method</a>
+      <a href="#results">Results</a>
+      <a href="#agent">Agents</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+
+<!-- ============ HERO ============ -->
+<section class="hero">
+  <div class="wrap hero__grid">
+    <div class="hero__copy reveal">
+      <h1 class="headline"><span class="nowrap">X-ray</span> strips away appearance.<br><em>Geometry survives.</em></h1>
+      <p class="paper-title">Exploring Geometric Pretraining for <span class="nowrap">X-ray</span> Prohibited Item Detection</p>
+      <p class="authors">
+        <span>Yaqi Cai<sup>1</sup></span>, <span>Mingxuan Liu<sup>1</sup></span>, <span>Elisa Ricci<sup>1,2</sup></span>,
+        <span>Feng Xue<sup>1,*</sup></span>, <span>Lorenzo Vaquero<sup>2</sup></span>
+      </p>
+      <p class="affils"><span><sup>1</sup>University of Trento</span> <span><sup>2</sup>Fondazione Bruno Kessler</span> <span><sup>*</sup>Corresponding author</span></p>
+      <p class="lead">
+        X-ray scans lose the texture and color that RGB backbones learn from, but keep object shape, boundaries and spatial layout.
+        GeoRay studies how <strong>geometric pretraining</strong> carries over to X-ray prohibited item detection, and builds a detector on top of it.
+      </p>
+      <div class="actions" role="group" aria-label="Resources">
+        <a class="btn btn--primary" href="https://arxiv.org/abs/2612.28437" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg>
+          Paper
+        </a>
+        <a class="btn" href="https://github.com/yaqicai/GeoRay" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 7-5 5 5 5M16 7l5 5-5 5"/></svg>
+          Code
+        </a>
+        <a class="btn is-pending" href="#" data-soon="Weights coming soon">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 9 5v10l-9 5-9-5V7z"/><path d="m3 7 9 5 9-5M12 12v10"/></svg>
+          Model
+        </a>
+        <a class="btn btn--ghost" href="#citation">BibTeX</a>
+      </div>
+    </div>
+
+    <figure class="hero__visual reveal" aria-label="An X-ray scan, the object edges GeoRay predicts, and its detection">
+      <div class="xp xp--hero" data-explorer="hero" data-row="0" data-model="scan" data-autoplay="true" data-compact="true"></div>
+      <figcaption>
+        One scan in three steps: the X-ray image, the object edges GeoRay predicts on it, and the resulting detection.
+        Overlapping bag contents fade; the shape of the knife stays.
+      </figcaption>
+    </figure>
+  </div>
+
+  <div class="wrap">
+    <ul class="stats reveal" aria-label="Highlights">
+      <li class="stat stat--geo"><a href="#finding-localization">
+        <b>+5.6 AP<sub>90</sub></b>
+        <strong>Geometry localizes tighter</strong>
+        <span>Single-dataset training, at strict IoU: 2D structural pretraining (LingBot) beats semantic DINOv2 by 5.6 AP.</span>
+      </a></li>
+      <li class="stat stat--geo"><a href="#finding-cross">
+        <b>1.5×</b>
+        <strong>Consistent across scanners</strong>
+        <span>Same-class similarity saliency across datasets: 0.441 for LingBot vs. 0.295 for the best semantic backbone.</span>
+      </a></li>
+      <li class="stat stat--ours"><a href="#results">
+        <b>+4.4 mAP</b>
+        <strong>GeoRay vs. frozen LingBot</strong>
+        <span>Averaged over six datasets and better on every one; +6.0 at AP<sub>75</sub>.</span>
+      </a></li>
+      <li class="stat stat--ours"><a href="#agent">
+        <b>29.6 → 68.8</b>
+        <strong>A tool for frontier agents</strong>
+        <span>GPT-6 Astra more than doubles its mAP with GeoRay as its detector.</span>
+      </a></li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============ WHY GEOMETRY ============ -->
+<section class="section" id="why">
+  <div class="wrap">
+    <header class="section__head reveal">
+      <p class="kicker">The question</p>
+      <h2>Which pretraining transfers to X-ray?</h2>
+      <p class="sub">
+        Large-scale pretraining moved RGB vision forward, while X-ray detection stayed small and fragmented.
+        We compare four foundation backbones with different pretraining objectives, each used as a frozen encoder under the same RT-DETR detector.
+      </p>
+    </header>
+
+    <div class="families reveal">
+      <article class="family family--semantic">
+        <p class="family__tag">Semantic</p>
+        <h3>DINOv2 <span>·</span> DINOv3</h3>
+        <p>Image-level self-distillation and masked patch prediction. DINOv3 adds Gram anchoring for dense consistency.</p>
+        <p class="family__cue">Learns <b>what</b> things look like</p>
+      </article>
+      <article class="family family--geo3d">
+        <p class="family__tag">3D geometry</p>
+        <h3>VGGT</h3>
+        <p>Cross-view correspondence: jointly predicts camera parameters, depth maps and point maps.</p>
+        <p class="family__cue">Learns <b>where</b> in 3D</p>
+      </article>
+      <article class="family family--geo2d">
+        <p class="family__tag">2D structure</p>
+        <h3>LingBot</h3>
+        <p>Self-distillation with <b>masked boundary modeling</b>, so tokens must encode where objects begin and end.</p>
+        <p class="family__cue">Learns <b>shape and extent</b></p>
+      </article>
+    </div>
+
+    <div class="keeps reveal">
+      <div class="keeps__text">
+        <h3>What X-ray keeps is geometry</h3>
+        <p><b>Lost:</b> surface texture and natural color. Pseudo-color only encodes material, and it changes with the scanner.</p>
+        <p><b>Kept:</b> object shape, boundaries and spatial layout. Drag the handle: the pistol inside the laptop is still readable from its edges alone.</p>
+        <p class="note">Edge map from SAUGE, an off-the-shelf edge detector that also provides the soft edge targets for GeoRay.</p>
+      </div>
+      <div class="cmp">
+        <img src="assets/panels/why/scan.webp" width="1200" height="740" alt="X-ray scan of a suitcase with a pistol inside a laptop">
+        <img class="cmp__top" src="assets/panels/why/edges.webp" width="1200" height="740" alt="Edge map of the same scan">
+        <span class="cmp__tag cmp__tag--l">Edges</span><span class="cmp__tag cmp__tag--r">X-ray scan</span>
+        <span class="cmp__bar" aria-hidden="true"></span>
+        <input type="range" min="0" max="100" value="50" aria-label="Compare the edge map with the X-ray scan">
+      </div>
+    </div>
+
+    <div class="hypothesis reveal">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></svg>
+      <p><b>Hypothesis.</b> X-ray keeps geometry and discards surface appearance, so geometry-oriented pretraining should transfer better than semantics-focused pretraining.</p>
+      <p><b>Conclusion.</b> The geometry that suits X-ray security scans is <b>2D structure</b>. LingBot, trained to model boundaries, leads in both training settings, while VGGT, trained for 3D correspondence, ranks last with single-dataset training.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FINDINGS ============ -->
+<section class="section section--pale" id="findings">
+  <div class="wrap">
+    <header class="section__head reveal">
+      <p class="kicker">Key findings</p>
+      <h2>2D structural priors transfer best</h2>
+      <p class="sub">Three observations from the study that shape everything GeoRay does.</p>
+    </header>
+
+    <!-- Finding 1 -->
+    <article class="finding reveal" id="finding-localization">
+      <div class="finding__text">
+        <p class="finding__num">01</p>
+        <h3>Boundary-aware pretraining localizes more precisely</h3>
+        <p>
+          LingBot gives the highest average mAP among the four frozen backbones in both settings.
+          It is level with DINOv2 at loose IoU and pulls ahead as boxes must be tighter:
+          <b>+5.6 AP<sub>90</sub></b> over DINOv2 with single-dataset training.
+        </p>
+        <div class="oracle" id="oracle-table"></div>
+        <p class="note">
+          Given oracle class labels, LingBot scores highest; given oracle boxes, DINOv2 does.
+          The structural backbone's strength is <i>where</i>, not <i>what</i>.
+        </p>
+      </div>
+      <div class="finding__viz card">
+        <div class="card__bar">
+          <p class="card__title" id="title-apiou">AP gain over DINOv2, by IoU threshold</p>
+        </div>
+        <div class="card__bar card__bar--controls">
+          <div class="seg" role="group" aria-label="Training setting" data-chart-toggle="apIou" data-key="setting">
+            <button aria-pressed="true" data-value="single">Single dataset</button>
+            <button aria-pressed="false" data-value="mixed">Six mixed + GeoRay</button>
+          </div>
+          <div class="seg" role="group" aria-label="Chart view" data-chart-toggle="apIou" data-key="view">
+            <button aria-pressed="true" data-value="gap">Gain</button>
+            <button aria-pressed="false" data-value="abs">Absolute</button>
+          </div>
+        </div>
+        <div class="chart" id="chart-apiou" role="img" aria-label="Line chart of average precision versus IoU threshold for each backbone"></div>
+        <div class="legend" id="legend-apiou"></div>
+        <p class="note note--tiny">Macro-average over six test sets. Hover for values.</p>
+      </div>
+    </article>
+
+    <!-- Finding 2 -->
+    <article class="finding finding--flip reveal">
+      <div class="finding__text">
+        <p class="finding__num">02</p>
+        <h3>Its frozen features already know object extents</h3>
+        <p>
+          Linear probes on frozen tokens recover object regions, outlines and box refinements best from LingBot,
+          and its detector decoder samples more often at box edges.
+          Masked boundary modeling learned on RGB carries over to X-ray.
+        </p>
+        <p class="note">Pick a scan and a backbone. Maps show the feature energy of detectors trained on each frozen backbone, each map normalized on its own; dashed boxes are ground truth.</p>
+      </div>
+      <div class="finding__viz">
+        <div class="xp" data-explorer="energy" data-row="3" data-model="lingbot"></div>
+      </div>
+    </article>
+
+    <div class="card probes reveal">
+      <div class="card__bar">
+        <p class="card__title">Frozen-representation probes <span class="muted">· higher is better, all bars on the same 0–1 axis</span></p>
+        <div class="legend" id="legend-probes"></div>
+      </div>
+      <div id="chart-probes" class="probes__grid"></div>
+      <p class="note note--tiny">Boundary query is measured on PIDray and PIXray, the two datasets with instance masks. Decoder attention on edge is measured in the trained detectors.</p>
+    </div>
+
+    <!-- Finding 3 -->
+    <article class="finding finding--top reveal" id="finding-cross">
+      <div class="finding__text">
+        <p class="finding__num">03</p>
+        <h3>Structure stays consistent across scanners</h3>
+        <p>
+          Scanners differ in pseudo-color mapping and imaging conditions, but shape does not.
+          A token from one dataset finds same-class objects in another most cleanly with LingBot,
+          and mixed training on all six datasets helps every backbone while LingBot stays on top.
+        </p>
+      </div>
+      <div class="finding__viz card">
+        <p class="card__title">Average mAP, single → mixed training</p>
+        <div id="chart-dumbbell"></div>
+      </div>
+    </article>
+    <div class="xp xp--wide reveal" data-explorer="cross" data-row="0" data-model="lingbot"></div>
+    <p class="note reveal">The star marks a query token at the center of a same-class box from another dataset; maps show its similarity on the target scan.</p>
+
+    <div class="scanners reveal">
+      <h3>Same class, three scanners</h3>
+      <p class="muted">Knives from three datasets. The pseudo-color changes with the scanner; the object edges GeoRay predicts follow the knife in each.</p>
+      <div class="scanners__grid">
+        <figure><div><img src="assets/panels/knives/r0_scan.webp" alt="Knife in a SIXray scan" loading="lazy"><img src="assets/panels/knives/r0_edges.webp" alt="Predicted edges of the SIXray knife" loading="lazy"></div><figcaption>SIXray</figcaption></figure>
+        <figure><div><img src="assets/panels/knives/r1_scan.webp" alt="Two knives in a PIDray scan" loading="lazy"><img src="assets/panels/knives/r1_edges.webp" alt="Predicted edges of the PIDray knives" loading="lazy"></div><figcaption>PIDray</figcaption></figure>
+        <figure><div><img src="assets/panels/knives/r2_scan.webp" alt="Knife in a CLCXray scan" loading="lazy"><img src="assets/panels/knives/r2_edges.webp" alt="Predicted edges of the CLCXray knife" loading="lazy"></div><figcaption>CLCXray</figcaption></figure>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ METHOD ============ -->
+<section class="section" id="method">
+  <div class="wrap">
+    <header class="section__head reveal">
+      <p class="kicker">Method</p>
+      <h2>GeoRay: adapt the priors, then make them explicit</h2>
+      <p class="sub">
+        GeoRay adds two pieces to LingBot: X-ray semantic adaptation (XSA) before detection training,
+        and edge-guided structural re-injection (ESR) during it. ESR adds only 0.53M parameters.
+      </p>
+    </header>
+
+    <figure class="pipeline card reveal">
+      <button class="zoomable" data-zoom="assets/figures/pipeline.png" aria-label="Open the GeoRay pipeline figure full size">
+        <img src="assets/figures/pipeline.png" alt="GeoRay pipeline: a frozen LingBot encoder with edge adapters at four depths, gated re-injection into the token stream, and a fused edge map added to the detector pyramid" loading="lazy">
+      </button>
+      <figcaption>ESR combines mask-outline and pseudo-edge supervision to refine the pretrained representation through gated re-injection. Click to enlarge.</figcaption>
+    </figure>
+
+    <div class="modules reveal">
+      <article class="module">
+        <div class="module__icon">XSA</div>
+        <div>
+          <h3>X-ray semantic adaptation</h3>
+          <p>
+            Self-distillation (DINO, iBOT and KoLeo losses) on <b>93,759 unlabeled scans</b>, initialized from LingBot.
+            Augmentations keep color and boundaries intact; no color jitter or blur.
+          </p>
+          <p class="formula" aria-label="Mixed view equals augmented x a times augmented x b">
+            v = 𝒜(x<sub>a</sub>) ⊙ 𝒜(x<sub>b</sub>)
+          </p>
+          <p class="muted small">Two scans are multiplied to mimic how X-ray attenuation stacks objects. The EMA teacher becomes the frozen backbone.</p>
+        </div>
+      </article>
+      <article class="module">
+        <div class="module__icon module__icon--esr">ESR</div>
+        <div>
+          <h3>Edge-guided structural re-injection</h3>
+          <p>
+            At four depths, a light adapter predicts edges from frozen features. Edge-gated features are written back into the token stream
+            and into the detector pyramid, so later blocks refine with explicit boundary cues.
+          </p>
+          <p class="formula" aria-label="r k equals flatten of V k of z k times sigmoid of e k; T k plus 1 equals Phi k plus 1 of T k plus r k">
+            r<sub>k</sub> = flatten(V<sub>k</sub>(z<sub>k</sub> ⊙ σ(e<sub>k</sub>))), &nbsp; T<sub>k+1</sub> = Φ<sub>k+1</sub>(T<sub>k</sub> + r<sub>k</sub>)
+          </p>
+          <p class="muted small">Supervised by mask outlines (PIDray, PIXray) and soft pseudo-edges on every scan. Zero-initialized, so training starts from the same detector without re-injection.</p>
+        </div>
+      </article>
+    </div>
+
+    <div class="split reveal">
+      <h3 class="h3">From the edges of the whole bag to the edges of the object</h3>
+      <p class="muted">
+        ESR predicts edges at four depths. Early blocks respond to everything in the bag; by the last block and in the fused map,
+        mostly the prohibited items remain. The first three maps gate what is written back into the encoder.
+      </p>
+    </div>
+    <div class="xp xp--wide xp--edges reveal" data-explorer="edges" data-row="0" data-model="fused"></div>
+    <p class="note reveal">Edge probability on one absolute scale, brighter is higher. The fused map is predicted at 128 × 128 for a 512 × 512 input, so it marks shape and extent rather than pixel-exact contours.</p>
+
+    <div class="card gates reveal">
+      <div class="card__bar">
+        <p class="card__title">Does the detector use the gates? <span class="muted">· mAP lost when the trained detector is modified at inference, no retraining</span></p>
+      </div>
+      <div id="chart-interventions"></div>
+      <p class="note">Shuffling the gates keeps their values but moves them, and costs more than replacing them with their mean: placement is what matters.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ RESULTS ============ -->
+<section class="section section--pale" id="results">
+  <div class="wrap">
+    <header class="section__head reveal">
+      <p class="kicker">Results</p>
+      <h2>Tighter boxes on six heterogeneous datasets</h2>
+      <p class="sub">
+        Mixed training on CLCXray, DvXray, SIXray, HiXray, PIDray and PIXray: 88,021 training scans in a shared 22-class label space.
+        GeoRay improves frozen LingBot on all six, by 4.4 AP overall and 6.0 at AP<sub>75</sub>.
+      </p>
+    </header>
+
+    <div class="ablation reveal" id="ablation"></div>
+
+    <div class="card reveal">
+      <div class="card__bar">
+        <p class="card__title">Comparison with X-ray detection baselines <span class="muted">· mixed training, AP<sub>50:95</sub></span></p>
+      </div>
+      <div class="table-scroll"><table class="results" id="table-main"></table></div>
+      <p class="note">LIM, SDANet and AO-DETR are plugged into the same frozen LingBot detector. *RT-DETR-L trained end to end. Best per column in bold.</p>
+    </div>
+
+    <div class="split reveal">
+      <div>
+        <h3 class="h3">Detections, model by model</h3>
+        <p class="muted">Step from frozen backbones to GeoRay. Green boxes are correct, red dashed are false positives; the number next to the model is its mean IoU with the ground truth.</p>
+      </div>
+    </div>
+    <div class="xp xp--wide reveal" data-explorer="detect" data-row="2" data-model="georay"></div>
+
+    <div class="split reveal">
+      <div>
+        <h3 class="h3">Why it works: features that stay on the object</h3>
+        <p class="muted">
+          A token inside the largest object queries the rest of the scan. GeoRay's similarity stays on the object instead of leaking into overlapping items:
+          the query is on average <b>0.492</b> more similar to its own object than to surrounding contents, against at most 0.430 for the other six models.
+        </p>
+      </div>
+    </div>
+    <div class="xp xp--wide reveal" data-explorer="query" data-row="0" data-model="georay"></div>
+    <p class="note reveal">Scans 1, 3 and 4 are the examples of the paper's Fig. 5; Scan 2 is another test scan. The number is the query's similarity to its own object minus that to surrounding contents; each map is scaled on its own.</p>
+  </div>
+</section>
+
+<!-- ============ AGENT ============ -->
+<section class="section" id="agent">
+  <div class="wrap">
+    <div class="agent reveal">
+      <div class="agent__copy">
+        <p class="kicker">Agentic tool use</p>
+        <h2>A detector a frontier agent can call</h2>
+        <p class="sub">
+          GPT-6 Astra is strong at semantics but weak when outputs must be metrically precise.
+          Given GeoRay as a detection API, it goes from 29.6 to 68.8 mAP on 3,000 scans, and beats GeoRay alone on the same scans by 2.0.
+        </p>
+      </div>
+      <div class="agent__viz">
+        <div class="agent__flow">
+          <div class="pill"><span>Astra, images only</span><b>29.6</b></div>
+          <svg class="arrow" viewBox="0 0 48 24" aria-hidden="true"><path d="M2 12h40M34 4l8 8-8 8"/></svg>
+          <div class="pill pill--ours"><span>Astra + GeoRay tool</span><b>68.8</b></div>
+        </div>
+        <table class="mini" id="table-astra"></table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ RELATED ============ -->
+<section class="section section--pale section--tight" id="related">
+  <div class="wrap">
+    <a class="sibling reveal" href="https://yaqicai.github.io/LAO-X/" target="_blank" rel="noopener">
+      <span class="sibling__tag">Also from our group</span>
+      <b>LAO-X</b> · Localize Any Object in X-Ray Security Scans without Human Annotation
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg>
+    </a>
+  </div>
+</section>
+
+<!-- ============ CITATION ============ -->
+<section class="section" id="citation">
+  <div class="wrap wrap--narrow reveal">
+    <div class="cite__head">
+      <h2>BibTeX</h2>
+      <button class="btn btn--small" id="copy-bib" type="button">Copy</button>
+    </div>
+<pre class="bib" id="bib"><code>@article{cai2026georay,
+  title   = {Exploring Geometric Pretraining for X-ray Prohibited Item Detection},
+  author  = {Cai, Yaqi and Liu, Mingxuan and Ricci, Elisa and Xue, Feng and Vaquero, Lorenzo},
+  journal = {arXiv preprint arXiv:2612.28437},
+  year    = {2026}
+}</code></pre>
+  </div>
+</section>
+
+</main>
+
+<footer class="footer">
+  <div class="wrap footer__inner">
+    <a class="brand brand--small" href="#top">Geo<span>Ray</span></a>
+    <p>MHUG, University of Trento · FBK · 2026</p>
+    <nav aria-label="Footer"><a href="#findings">Findings</a><a href="#method">Method</a><a href="#results">Results</a><a href="#citation">Cite</a></nav>
+  </div>
+</footer>
+
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Enlarged image" hidden>
+  <button class="lightbox__close" aria-label="Close">×</button>
+  <img alt="">
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="assets/data/manifest.js"></script>
+<script src="explorer.js"></script>
+<script src="charts.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
