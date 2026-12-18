@@ -1,0 +1,32 @@
+# Frozen LingBot-Vision baseline: released weights, no XSA, no ESR, same detector and schedule.
+name: lingbot_baseline
+seed: 42
+
+data:
+  root: data/georay
+  datasets: null
+  edge_targets: null
+  imgsz: 512
+
+model:
+  backbone: robbyant/lingbot-vision-vit-large   # Hugging Face id or a local folder with model.pt
+  taps: [6, 12, 18, 24]
+  esr: null
+
+train:
+  steps: 50000
+  batch: 64
+  optimizer: AdamW
+  lr0: 0.000385
+  lrf: 0.01
+  momentum: 0.9
+  weight_decay: 0.0005
+  warmup_steps: 1000
+  warmup_momentum: 0.8         # as in Ultralytics; AdamW has no momentum key, so this has no effect
+  warmup_bias_lr: 0.0
+  grad_clip: 10.0
+  amp: true
+  amp_init_scale: 128.0
+  max_amp_skips: 100
+  val_interval: 2000
+  workers: 4

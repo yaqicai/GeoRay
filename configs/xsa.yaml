@@ -1,0 +1,50 @@
+# X-ray semantic adaptation (XSA) of LingBot-Vision ViT-L/16.
+name: xsa_lingbot_vitl
+seed: 0
+backbone: robbyant/lingbot-vision-vit-large   # initialisation of student and teacher
+pool: data/georay/xsa_pool.txt                # unlabeled scans (tools/prepare_datasets.py output)
+output: checkpoints/xsa_lingbot_vitl          # model.pt = EMA teacher with adapters merged
+
+lora:                        # low-rank adapters trained on the frozen ViT (merged at export)
+  rank: 64
+  alpha: 64
+  blocks: all
+  seed: 5151
+
+data:
+  mix_prob: 0.2              # probability of a mixed view: a second scan is multiplied in before cropping (crops shared)
+  gamma: [0.8, 1.25]         # log-uniform gamma
+  global_size: 256
+  global_scale: [0.32, 1.0]
+  local_size: 112
+  local_scale: [0.05, 0.32]
+  local_crops: 8
+  highres_size: 512
+
+heads:                       # DINO / iBOT heads
+  prototypes: 65536
+  hidden: 2048
+  bottleneck: 256
+
+loss:
+  student_temp: 0.1
+  teacher_temp: [0.04, 0.07]
+  teacher_temp_warmup: 10000
+  koleo: 0.1
+  mask_probability: 0.5      # fraction of global crops with iBOT masking
+  mask_ratio: [0.1, 0.5]
+
+optim:
+  batch_per_gpu: 128
+  highres_batch_per_gpu: 32
+  steps:
+    warmup_heads: 5000       # stage W: heads only
+    main: 20000              # stage M
+    highres: 5000            # stage H: 512 x 512 global crops
+  lr: {lora: 1.0e-4, heads: 2.5e-4, mask_token: 2.5e-4}
+  min_lr: 1.0e-6
+  warmup: 2000
+  weight_decay: [0.04, 0.2]
+  momentum: [0.996, 1.0]     # EMA momentum m
+  clip_grad: 3.0
+  freeze_last_layer: 1000

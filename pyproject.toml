@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=61.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "georay"
+version = "1.0.0"
+description = "GeoRay: X-ray semantic adaptation and edge-guided structural re-injection for X-ray prohibited item detection"
+readme = "README.md"
+license = {text = "AGPL-3.0-only"}
+requires-python = ">=3.10"
+dependencies = [
+  "torch>=2.1,<2.6",
+  "torchvision<0.21",
+  "ultralytics==8.0.227",
+  "numpy<2",
+  "opencv-python",
+  "pillow",
+  "pyyaml",
+  "pandas",
+  "pycocotools",
+  "omegaconf",
+  "huggingface_hub",
+]
+
+[tool.setuptools.packages.find]
+include = ["georay*"]

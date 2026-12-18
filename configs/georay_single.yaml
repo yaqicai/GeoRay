@@ -1,0 +1,37 @@
+# GeoRay trained on a single dataset (same schedule; validation on that dataset only).
+# Pick the dataset on the command line:
+#   python tools/train_detector.py configs/georay_single.yaml --set "data.datasets=[HiXray]" --name georay_HiXray
+name: georay_single
+seed: 42
+
+data:
+  root: data/georay
+  datasets: [PIDray]
+  edge_targets: data/edge_targets
+  imgsz: 512
+
+model:
+  backbone: checkpoints/xsa_lingbot_vitl
+  taps: [6, 12, 18, 24]
+  esr:
+    dim: 64
+    reinject_taps: [0, 1, 2]
+    max_residual_ratio: 0.10
+
+train:
+  steps: 50000
+  batch: 64
+  optimizer: AdamW
+  lr0: 0.000385
+  lrf: 0.01
+  momentum: 0.9
+  weight_decay: 0.0005
+  warmup_steps: 1000
+  warmup_momentum: 0.8         # as in Ultralytics; AdamW has no momentum key, so this has no effect
+  warmup_bias_lr: 0.0
+  grad_clip: 10.0
+  amp: true
+  amp_init_scale: 128.0
+  max_amp_skips: 100
+  val_interval: 2000
+  workers: 4

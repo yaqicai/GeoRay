@@ -1,0 +1,35 @@
+# GeoRay, mixed training on the six X-ray datasets (main setting of the paper).
+name: georay_mixed
+seed: 42                     # detector initialisation and data order
+
+data:
+  root: data/georay          # tools/prepare_datasets.py output
+  datasets: null             # null = all six; a list restricts training/validation (single-dataset setting)
+  edge_targets: data/edge_targets   # tools/make_edge_targets.py output (ESR supervision)
+  imgsz: 512
+
+model:
+  backbone: checkpoints/xsa_lingbot_vitl   # XSA-adapted LingBot-Vision ViT-L/16 (tools/train_xsa.py output)
+  taps: [6, 12, 18, 24]      # backbone blocks read by ESR; the detector reads block 24
+  esr:                       # edge-guided structural re-injection
+    dim: 64                  # channels of the edge features z_k
+    reinject_taps: [0, 1, 2] # re-inject after blocks 6, 12, 18
+    max_residual_ratio: 0.10 # RMS(r_k) <= 0.1 RMS(T_k)
+
+train:                       # schedule in optimizer updates
+  steps: 50000
+  batch: 64
+  optimizer: AdamW
+  lr0: 0.000385
+  lrf: 0.01                  # linear decay to lr0 * lrf
+  momentum: 0.9              # AdamW beta1
+  weight_decay: 0.0005
+  warmup_steps: 1000
+  warmup_momentum: 0.8         # as in Ultralytics; AdamW has no momentum key, so this has no effect
+  warmup_bias_lr: 0.0
+  grad_clip: 10.0
+  amp: true
+  amp_init_scale: 128.0
+  max_amp_skips: 100
+  val_interval: 2000
+  workers: 4

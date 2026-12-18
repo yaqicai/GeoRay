@@ -1,0 +1,13 @@
+torch>=2.1,<2.6     # paper experiments: PyTorch 2.4.0, CUDA 11.8, H100 (2.6+ breaks ultralytics 8.0.227)
+torchvision<0.21
+ultralytics==8.0.227 # RT-DETR modules, trainer, validator and predictor (pinned: GeoRay uses their internals)
+numpy<2
+opencv-python
+pillow
+pyyaml
+pandas
+pycocotools
+omegaconf
+huggingface_hub
+# LingBot-Vision (not on PyPI):
+#   git clone https://github.com/robbyant/lingbot-vision.git && pip install --no-deps -e lingbot-vision
